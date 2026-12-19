@@ -42,6 +42,7 @@ function pruefen(){
  const n=D.fragen.length,pz=Math.round(punkte/n*100),ok=pz>=80;
  const datum=new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
  try{const alt=JSON.parse(localStorage.getItem(KEY)||'{}');localStorage.setItem(KEY,JSON.stringify({p:pz,best:Math.max(pz,alt.best||0),d:datum}))}catch(e){}
+ try{gmLite(punkte*2+(ok?10:0),ok?'Test bestanden':'Test');}catch(e){}
  let weg='';
  if(D.weg){weg=pz>=80?'<p><b>Empfehlung:</b> Du hast gutes Vorwissen. Wähle den <b>selbstgesteuerten</b> Weg.</p>':pz>=50?'<p><b>Empfehlung:</b> Wähle den <b>angeleiteten</b> Weg mit Infoblatt und Hilfekarten.</p>':'<p><b>Empfehlung:</b> Wähle heute den Weg <b>mit Erklärung</b> durch die Lehrkraft.</p>'}
  const tab=Object.entries(proK).map(([k,[a,b]])=>`<tr><td>${k}</td><td>${a} / ${b}</td><td>${a===b?'● sicher':a>0?'◐ teilweise':'○ noch nicht'}</td></tr>`).join('');
@@ -57,3 +58,17 @@ function pruefen(){
 }
 render();
 })();
+
+/* ===== Gaming-Lite: Volt aufs gemeinsame EIE-12-Konto (Synchronisation über Startseite und Lernfit-Apps) ===== */
+function gmLite(v,grund){
+ const K="lernfit_eie12_gm"; let gm; try{gm=JSON.parse(localStorage.getItem(K));}catch(e){}
+ if(!gm) gm={an:true,start:false,volt:0,tage:{},karten:{},abz:{},karte:null,pseudo:null,wserver:{},team:0,wuerfel:0};
+ if(!gm.an||v<=0) return;
+ const d=new Date(),h=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ const vorher=gm.tage[h]||0; v=Math.max(0,Math.min(v,150-vorher)); if(!v) return;
+ gm.tage[h]=vorher+v; gm.volt=(gm.volt||0)+v; try{localStorage.setItem(K,JSON.stringify(gm));}catch(e){}
+ const t=document.createElement("div");
+ t.style.cssText="position:fixed;right:16px;bottom:16px;background:#1565c0;color:#fff;padding:10px 16px;border-radius:10px;font:15px Arial;box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:99";
+ t.innerHTML="+"+v+" V ⚡ "+grund+(vorher<20&&gm.tage[h]>=20?"<br>✅ Tagesziel erreicht – Lerntag!":"")+'<br><a href="https://bs1-et.github.io/EIE12/#arena" style="color:#fff;font-size:13px">🎮 zur Arena</a>';
+ document.body.appendChild(t); setTimeout(()=>t.remove(),5000);
+}

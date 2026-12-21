@@ -65,7 +65,7 @@ function gmLite(v,grund){
  if(!gm) gm={an:true,start:false,volt:0,tage:{},karten:{},abz:{},karte:null,pseudo:null,wserver:{},team:0,wuerfel:0};
  if(!gm.an||v<=0) return;
  const d=new Date(),h=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
- const vorher=gm.tage[h]||0; v=Math.max(0,Math.min(v,150-vorher)); if(!v) return;
+ const vorher=gm.tage[h]||0; v=Math.max(0,Math.min(v,300-vorher)); if(!v) return;
  gm.tage[h]=vorher+v; gm.volt=(gm.volt||0)+v; try{localStorage.setItem(K,JSON.stringify(gm));}catch(e){}
  const t=document.createElement("div");
  t.style.cssText="position:fixed;right:16px;bottom:16px;background:#1565c0;color:#fff;padding:10px 16px;border-radius:10px;font:15px Arial;box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:99";
